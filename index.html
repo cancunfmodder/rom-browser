@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROM Explorer for A31/A41</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0b0d12;
+    color: #e8eaf0;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 35px 20px;
+    text-align: center;
+    background: #11151e;
+    border-bottom: 1px solid #252b38;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 32px;
+}
+
+header p {
+    color: #9299aa;
+    margin-top: 10px;
+}
+
+/* SUPPORT GROUP */
+
+.support {
+    text-align: center;
+    padding: 13px;
+    background: #171c28;
+    border-bottom: 1px solid #303747;
+    color: #aaaec0;
+}
+
+.support a {
+    color: #a99aff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.support a:hover {
+    color: #c4b8ff;
+}
+
+/* MAIN */
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 25px;
+}
+
+.search {
+    width: 100%;
+    padding: 15px;
+    background: #151923;
+    color: white;
+    border: 1px solid #303747;
+    border-radius: 12px;
+    outline: none;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.filters button {
+    background: #1b202c;
+    color: #aaaec0;
+    border: 1px solid #303747;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.filters button.active {
+    background: #7257ff;
+    color: white;
+    border-color: #7257ff;
+}
+
+/* ROM GRID */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: #141821;
+    border: 1px solid #282f3d;
+    border-radius: 15px;
+    padding: 20px;
+    transition: 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    border-color: #7257ff;
+}
+
+.card h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.category {
+    display: inline-block;
+    font-size: 11px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: #252b3a;
+    color: #a9b5ff;
+    margin-bottom: 12px;
+}
+
+/* MOST STABLE BADGE */
+
+.stable {
+    display: inline-block;
+    background: #153b2b;
+    color: #63e6a3;
+    border: 1px solid #246447;
+    padding: 5px 9px;
+    font-size: 11px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.description {
+    color: #a0a6b5;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 65px;
+}
+
+/* BUTTONS */
+
+.buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.buttons a,
+.buttons button {
+    flex: 1;
+    padding: 11px 8px;
+    border-radius: 9px;
+    font-weight: bold;
+    font-size: 13px;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.download {
+    background: #7257ff;
+    color: white;
+    border: none;
+}
+
+.download:hover {
+    background: #8672ff;
+}
+
+.flash-btn {
+    background: #252b3a;
+    color: #c5baff;
+    border: 1px solid #45415f;
+}
+
+.flash-btn:hover {
+    background: #333a4c;
+}
+
+/* NOTES */
+
+.notes {
+    border-top: 1px solid #2a303d;
+    margin-top: 16px;
+    padding-top: 12px;
+    font-size: 13px;
+    color: #8d95a6;
+    line-height: 1.5;
+}
+
+.notes strong {
+    color: #d3d7e2;
+}
+
+/* EMPTY SEARCH */
+
+.empty {
+    display: none;
+    text-align: center;
+    color: #858b9a;
+    padding: 50px;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    color: #666d7c;
+    padding: 30px;
+    font-size: 13px;
+}
+
+/* FLASHING POPUP */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-content {
+    background: #171c27;
+    border: 1px solid #343b4b;
+    border-radius: 16px;
+    max-width: 500px;
+    width: 100%;
+    padding: 25px;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.modal-content h2 {
+    margin-top: 0;
+    font-size: 22px;
+}
+
+.modal-content p,
+.modal-content li {
+    color: #aeb5c5;
+    line-height: 1.7;
+}
+
+.close-btn {
+    width: 100%;
+    background: #7257ff;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.close-btn:hover {
+    background: #8672ff;
+}
+
+/* MOBILE */
+
+@media(max-width:600px) {
+    header h1 {
+        font-size: 26px;
+    }
+
+    .container {
+        padding: 15px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .buttons a,
+    .buttons button {
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>A31 and A41 ROM Explorer</h1>
+    <p>Find your next ROM for your MT6768 device.</p>
+</header>
+
+<!-- SUPPORT GROUP -->
+
+<div class="support">
+    Support group:
+    <a href="https://t.me/a31nsxx" target="_blank">
+        Join Telegram ↗
+    </a>
+</div>
+
+<div class="container">
+
+<input
+    type="text"
+    id="search"
+    class="search"
+    placeholder="Search ROMs..."
+>
+
+<div class="filters">
+    <button class="active" data-filter="all">All</button>
+    <button data-filter="aosp">AOSP</button>
+    <button data-filter="oem">OEM</button>
+    <button data-filter="community">Community</button>
+</div>
+
+<div class="grid" id="romGrid"></div>
+
+<div class="empty" id="empty">
+    No ROMs, yet...
+</div>
+
+</div>
+
+<footer>
+    @a31nsxx on telegram ; website made by @cancunfmodder + OpenAI
+</footer>
+
+<!-- FLASHING STEPS POPUP -->
+
+<div class="modal" id="flashModal" onclick="closeFlash(event)">
+
+    <div class="modal-content" onclick="event.stopPropagation()">
+
+        <h2 id="flashTitle">Flashing Steps</h2>
+
+        <div id="flashText"></div>
+
+        <button class="close-btn" onclick="closeFlash()">
+            Close
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const roms = [
+
+{
+name: "One UI 8 - Un1ca 3.1.0",
+category: "oem",
+stable: true,
+description: "One UI 8 for the A31/A41, Un1ca 3.1.0 from A34.",
+download: "https://pixeldrain.com/u/Rpfp7mF8",
+notes: "A31 bugs: Mobile Data only works on SIM1 - A41 bugs: Camera and flashlight ; @MunteJR + @GSI_yes on telegram."
+},
+
+{
+name: "OriginOS5",
+category: "oem",
+description: "Origin OS 5 for the A31/A41, ported from S9 exynos port.",
+download: "https://pixeldrain.com/u/KaooGzbm",
+notes: "Unstable, not for daily use, project only ; @MunteJR + @GSI_yes on telegram."
+},
+
+{
+name: "HarmonyOS4",
+category: "oem",
+description: "Harmony OS 4 for the A31/A41.",
+download: "https://pixeldrain.com/u/UcLxsWMW",
+notes: "Bugs: None, report if found ; @MunteJR + @GSI_yes on telegram."
+},
+
+{
+name: "HyperOS2",
+category: "oem",
+description: "Hyper OS 2 for the A31/A41.",
+download: "https://pixeldrain.com/u/aVaXG5HY",
+notes: "A little buggy and camera doesnt work ; @MunteJR + @GSI_yes on telegram."
+},
+
+{
+name: "HiOS14",
+category: "oem",
+description: "HiOS 14 from Tecno Pova 6 Pro 5G.",
+download: "https://t.me/a31nsxx/44820",
+notes: "Bugs: NFC ; zeropointer - @cqoki on telegram."
+}
+
+];
+
+const grid = document.getElementById("romGrid");
+const search = document.getElementById("search");
+const empty = document.getElementById("empty");
+const filterButtons = document.querySelectorAll(".filters button");
+
+let currentFilter = "all";
+
+function render() {
+
+    const query = search.value.toLowerCase();
+
+    const filtered = roms.filter(rom => {
+
+        const matchesSearch =
+            rom.name.toLowerCase().includes(query) ||
+            rom.description.toLowerCase().includes(query) ||
+            rom.notes.toLowerCase().includes(query);
+
+        const matchesFilter =
+            currentFilter === "all" ||
+            rom.category === currentFilter;
+
+        return matchesSearch && matchesFilter;
+    });
+
+    grid.innerHTML = "";
+
+    filtered.forEach(rom => {
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <h2>${rom.name}</h2>
+
+            ${rom.stable ? `
+                <div class="stable">
+                    ★ MOST STABLE
+                </div>
+            ` : ""}
+
+            <span class="category">
+                ${rom.category.toUpperCase()}
+            </span>
+
+            <div class="description">
+                ${rom.description}
+            </div>
+
+            <div class="buttons">
+
+                <a class="download"
+                   href="${rom.download}"
+                   target="_blank">
+                    Download ↗
+                </a>
+
+                <button class="flash-btn"
+                    onclick="openFlash('${rom.name.replace(/'/g, "\\'")}')">
+                    Flashing Steps
+                </button>
+
+            </div>
+
+            <div class="notes">
+                <strong>Notes</strong><br>
+                ${rom.notes}
+            </div>
+        `;
+
+        grid.appendChild(card);
+    });
+
+    empty.style.display =
+        filtered.length === 0 ? "block" : "none";
+}
+
+/* FLASHING POPUP */
+
+function openFlash(romName) {
+
+    document.getElementById("flashTitle").textContent =
+        romName + " — Flashing Steps";
+
+    document.getElementById("flashText").innerHTML = `
+        <p><strong>Before starting:</strong></p>
+
+        <ol>
+            <li>Unlock the bootloader.</li>
+            <li>Download TWRP for your phone.</li>
+            <li>Use Odin and insert TWRP in AP and vbmeta in USERDATA.</li>
+            <li>Boot your phone in TWRP.</li>
+            <li>Go to Reboot -> Fastboot.</li>
+            <li>Open platform tools on your pc and tyoe the commands:.</li>
+            <li>fastboot erase system</li>
+            <li>fastboot delete-logical-partition product</li>
+            <li>fastboot flash boot 'insert the kernel for your phone here'</li>
+            <li>fastboot flash product 'insert the product for your phone here'</li>
+            <li>fastboot flash system 'insert the rom image here'</li>
+            <li>Reboot to recovery(TWRP) -> Wipe -> Format data -> Yes.</li>
+        </ol>
+
+        <p>
+            ⚠️ Flashing incompatible files may cause bootloops,
+            data loss or a device that requires recovery.
+            Always check that the ROM is intended for your
+            exact model and follow its maintainer's documentation.
+        </p>
+
+        <p>
+            Downloads:
+            <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank">Platform Tools</a> ;
+            <a href="https://www.droidthunder.com/download-odin-tool/" target="_blank">Odin</a> ;
+            <a href="https://github.com/cancunfmodder/file-host/releases/download/A31%2FA41/recovery_a31.tar" target="_blank">TWRP A31</a> ;
+            <a href="https://github.com/cancunfmodder/file-host/releases/download/A31%2FA41/recovery_a41.tar" target="_blank">TWRP A41</a> ;
+            <a href="https://github.com/cancunfmodder/file-host/releases/download/A31%2FA41/vbmeta_disabled.tar" target="_blank">VBMeta</a> ;
+            <a href="https://github.com/cancunfmodder/file-host/releases/download/A31%2FA41/boot-a31.img" target="_blank">Kernel A31</a> ;
+            <a href="https://github.com/cancunfmodder/file-host/releases/download/A31%2FA41/boot-a41.img" target="_blank">Kernel A41</a> ;
+            <a href="https://github.com/cancunfmodder/file-host/releases/download/A31%2FA41/vendor-a31.img" target="_blank">Vendor A31</a> ;
+            <a href="https://github.com/cancunfmodder/file-host/releases/download/A31%2FA41/vendor-a41.img" target="_blank">Vendor A41</a> 
+        </p>
+    `;
+
+    document.getElementById("flashModal").style.display = "flex";
+}
+
+function closeFlash(event) {
+
+    if (!event || event.target.id === "flashModal") {
+        document.getElementById("flashModal").style.display = "none";
+    }
+
+}
+
+/* SEARCH */
+
+search.addEventListener("input", render);
+
+/* FILTERS */
+
+filterButtons.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        filterButtons.forEach(btn =>
+            btn.classList.remove("active")
+        );
+
+        button.classList.add("active");
+
+        currentFilter = button.dataset.filter;
+
+        render();
+    });
+
+});
+
+/* INITIAL RENDER */
+
+render();
+
+</script>
+
+</body>
+</html>
